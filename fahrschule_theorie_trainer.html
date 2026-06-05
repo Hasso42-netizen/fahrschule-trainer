@@ -1,0 +1,274 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 1rem 0; }
+.header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+.logo { width: 40px; height: 40px; border-radius: var(--border-radius-md); background: #1a1a2e; display: flex; align-items: center; justify-content: center; }
+.logo i { font-size: 22px; color: #e8c840; }
+.title-block h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.title-block p { font-size: 13px; color: var(--color-text-secondary); }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; text-align: center; }
+.stat .val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.stat .lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.tab { padding: 6px 14px; border-radius: 20px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+.tab.active { background: #1a1a2e; color: #e8c840; border-color: #1a1a2e; }
+.tab:hover:not(.active) { background: var(--color-background-secondary); color: var(--color-text-primary); }
+.question-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.q-badge { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+.badge-warning { background: #faeeda; color: #854F0B; }
+.badge-danger { background: #fcebeb; color: #A32D2D; }
+.badge-info { background: #e6f1fb; color: #185FA5; }
+.badge-success { background: #eaf3de; color: #3B6D11; }
+.q-num { font-size: 12px; color: var(--color-text-secondary); }
+.q-text { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; line-height: 1.5; }
+.q-img { width: 100%; max-height: 140px; object-fit: contain; border-radius: var(--border-radius-md); background: var(--color-background-secondary); margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; color: var(--color-text-secondary); font-size: 13px; padding: 2rem; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); cursor: pointer; transition: all 0.15s; background: transparent; text-align: left; width: 100%; }
+.option:hover:not(.disabled) { background: var(--color-background-secondary); border-color: var(--color-border-secondary); }
+.option.selected-correct { background: #eaf3de; border-color: #639922; }
+.option.selected-wrong { background: #fcebeb; border-color: #E24B4A; }
+.option.reveal-correct { background: #eaf3de; border-color: #639922; }
+.option.disabled { cursor: default; }
+.opt-letter { width: 24px; height: 24px; border-radius: 50%; border: 0.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; color: var(--color-text-secondary); background: var(--color-background-secondary); }
+.option.selected-correct .opt-letter { background: #639922; color: white; border-color: #639922; }
+.option.selected-wrong .opt-letter { background: #E24B4A; color: white; border-color: #E24B4A; }
+.option.reveal-correct .opt-letter { background: #639922; color: white; border-color: #639922; }
+.opt-text { font-size: 14px; color: var(--color-text-primary); line-height: 1.4; padding-top: 2px; }
+.feedback { margin-top: 12px; padding: 10px 14px; border-radius: var(--border-radius-md); font-size: 13px; line-height: 1.5; display: none; }
+.feedback.show { display: block; }
+.feedback.correct { background: #eaf3de; color: #3B6D11; }
+.feedback.wrong { background: #fcebeb; color: #A32D2D; }
+.nav-row { display: flex; gap: 10px; margin-top: 1rem; justify-content: space-between; align-items: center; }
+.btn { padding: 9px 18px; border-radius: var(--border-radius-md); font-size: 14px; border: 0.5px solid var(--color-border-secondary); background: transparent; color: var(--color-text-primary); cursor: pointer; transition: all 0.15s; }
+.btn:hover { background: var(--color-background-secondary); }
+.btn.primary { background: #1a1a2e; color: #e8c840; border-color: #1a1a2e; }
+.btn.primary:hover { background: #2a2a4e; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.progress-bar { height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+.progress-fill { height: 100%; background: #e8c840; border-radius: 2px; transition: width 0.3s; }
+.mode-selector { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.mode-btn { flex: 1; padding: 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); cursor: pointer; text-align: center; transition: all 0.15s; }
+.mode-btn.active { border-color: #1a1a2e; background: #f0f0fa; }
+.mode-btn i { font-size: 20px; color: #1a1a2e; display: block; margin-bottom: 4px; }
+.mode-btn span { font-size: 12px; color: var(--color-text-secondary); }
+.mode-btn.active span { color: #1a1a2e; font-weight: 500; }
+.result-screen { text-align: center; padding: 2rem 1rem; }
+.result-circle { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 500; }
+.result-pass { background: #eaf3de; color: #3B6D11; }
+.result-fail { background: #fcebeb; color: #A32D2D; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Fahrschule Theorie-Trainer – Übungsfragen für den Führerschein</h2>
+  <div class="header">
+    <div class="logo"><i class="ti ti-car" aria-hidden="true"></i></div>
+    <div class="title-block">
+      <h1>Theorie-Trainer</h1>
+      <p>Führerschein Klasse B – Prüfungsvorbereitung</p>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat"><div class="val" id="stat-total">0</div><div class="lbl">Beantwortet</div></div>
+    <div class="stat"><div class="val" id="stat-correct">0</div><div class="lbl">Richtig</div></div>
+    <div class="stat"><div class="val" id="stat-wrong">0</div><div class="lbl">Falsch</div></div>
+    <div class="stat"><div class="val" id="stat-pct">–</div><div class="lbl">Quote</div></div>
+  </div>
+
+  <div class="mode-selector">
+    <div class="mode-btn active" onclick="setMode('learn')" id="mode-learn">
+      <i class="ti ti-book" aria-hidden="true"></i>
+      <span>Lernen</span>
+    </div>
+    <div class="mode-btn" onclick="setMode('exam')" id="mode-exam">
+      <i class="ti ti-certificate" aria-hidden="true"></i>
+      <span>Prüfung</span>
+    </div>
+    <div class="mode-btn" onclick="setMode('weak')" id="mode-weak">
+      <i class="ti ti-target" aria-hidden="true"></i>
+      <span>Schwächen</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="category-tabs"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+
+  <div id="quiz-area"></div>
+  <div id="result-area" style="display:none"></div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {cat:"Vorfahrt",pts:4,text:"Sie fahren auf einer Straße ohne Vorfahrtszeichen und kommen an eine Kreuzung. Wer hat Vorfahrt?",opts:["Fahrzeuge von rechts","Fahrzeuge von links","Geradeausfahrende Fahrzeuge","Fahrzeuge auf der breiteren Straße"],ans:0,exp:"Grundregel: Rechts vor Links. Wenn keine Schilder vorhanden sind, hat immer das Fahrzeug von rechts Vorfahrt."},
+  {cat:"Vorfahrt",pts:3,text:"Dieses Zeichen bedeutet:",opts:["Hauptstraße – ich habe Vorfahrt","Vorfahrt gewähren","Stopp und Vorfahrt gewähren","Einbahnstraße"],ans:0,img:"Gelbe Raute (Vorfahrtsstraße)",exp:"Das gelbe Rauten-Zeichen (Zeichen 306) kennzeichnet die Vorfahrtsstraße. Fahrzeuge auf dieser Straße haben gegenüber einmündenden Fahrzeugen Vorfahrt."},
+  {cat:"Vorfahrt",pts:4,text:"An einer Kreuzung gilt 'rechts vor links'. Welche Ausnahme gibt es?",opts:["Auf Bundesstraßen","Wenn ein Fahrzeug größer ist","Bei Vorfahrtsschildern oder Ampeln","Bei Regen"],ans:2,exp:"Vorfahrtsschilder, Ampeln und andere Regelungen haben Vorrang vor der Grundregel 'rechts vor links'."},
+  {cat:"Geschwindigkeit",pts:3,text:"Wie hoch ist die zulässige Höchstgeschwindigkeit innerhalb geschlossener Ortschaften?",opts:["30 km/h","50 km/h","60 km/h","70 km/h"],ans:1,exp:"Innerhalb geschlossener Ortschaften gilt grundsätzlich Tempo 50, sofern keine anderen Schilder aufgestellt sind."},
+  {cat:"Geschwindigkeit",pts:4,text:"Auf der Autobahn fahren Sie 130 km/h. Ein anderes Fahrzeug kommt mit 200 km/h von hinten. Wer trägt bei einem Auffahrunfall die Schuld?",opts:["Immer der Hintermann","Immer der Vordermann","Es kommt auf den Einzelfall an","Beide zu gleichen Teilen"],ans:2,exp:"Auch wenn 130 km/h auf der Autobahn empfohlen wird (Richtgeschwindigkeit), ist sie nicht verbindlich. Die Schuldfrage hängt vom Einzelfall ab – z. B. ob der Hintermann einen ausreichenden Sicherheitsabstand hatte."},
+  {cat:"Geschwindigkeit",pts:3,text:"Was gilt bei Glatteis und winterlichen Straßenverhältnissen?",opts:["Höchstgeschwindigkeit gilt unverändert","Angepasste Geschwindigkeit ist erforderlich","Nur Winterreifen-Pflicht, keine Geschwindigkeitsänderung","Warnblinkanlage einschalten und weiterfahren"],ans:1,exp:"Bei winterlichen Verhältnissen ist die Geschwindigkeit den Straßenverhältnissen anzupassen – auch wenn keine gesonderten Schilder aufgestellt sind."},
+  {cat:"Abstände",pts:5,text:"Wie groß sollte der Mindestabstand zum vorausfahrenden Fahrzeug bei 100 km/h betragen?",opts:["30 Meter","50 Meter","100 Meter","150 Meter"],ans:1,exp:"Faustformel: halber Tachowert in Metern. Bei 100 km/h also mindestens 50 Meter Abstand. Das entspricht dem Abstand, den man in ca. 1,8 Sekunden zurücklegt."},
+  {cat:"Abstände",pts:4,text:"Sie fahren hinter einem Lkw. Welchen Mindestabstand müssen Sie nach der StVO einhalten?",opts:["Sicherheitsabstand wie bei Pkw","50 Meter bei über 50 km/h","Kein besonderer Abstand","Abstand egal, da Lkw langsamer"],ans:1,exp:"Hinter Lkw über 3,5 t und Bussen gilt bei mehr als 50 km/h ein Mindestabstand von 50 Metern, damit überholende Fahrzeuge wieder einscheren können."},
+  {cat:"Alkohol & Drogen",pts:5,text:"Ab welchem Promillewert ist das Führen eines Kraftfahrzeugs generell verboten?",opts:["0,3 Promille","0,5 Promille","0,8 Promille","1,0 Promille"],ans:1,exp:"Ab 0,5 Promille ist das Führen eines Fahrzeugs verboten. Bei Fahranfängern (Führerschein < 2 Jahre) und unter 21 Jahren gilt absolutes Alkoholverbot (0,0 Promille)."},
+  {cat:"Alkohol & Drogen",pts:4,text:"Sie haben mit 0,3 Promille einen Unfall verursacht. Was droht Ihnen?",opts:["Nichts, da unter 0,5 Promille","Bußgeld und Punkte in Flensburg","Führerscheinentzug ab 0,3 Promille bei alkoholtypischem Fahrfehler","Nur eine Verwarnung"],ans:2,exp:"Ab 0,3 Promille kann eine Straftat vorliegen, wenn alkoholtypische Ausfallerscheinungen (z. B. Schlangenlinien) oder ein Unfall vorliegen – auch wenn der Grenzwert von 0,5 Promille nicht überschritten ist."},
+  {cat:"Zeichen & Signale",pts:3,text:"Was bedeutet ein gelb blinkender Pfeil an einer Ampel?",opts:["Achtung, Vorfahrt beachten","Freie Fahrt in Pfeilrichtung mit Vorfahrt","Abbiegepfeil ohne Vorfahrtspflicht","Fahrbahn gesperrt"],ans:1,exp:"Ein grüner oder gelb blinkender Pfeil erlaubt die Fahrt in Pfeilrichtung. Der grüne Pfeil (in einigen Bundesländern an Schildern) erlaubt das Abbiegen nach Stopp und wenn es sicher ist."},
+  {cat:"Zeichen & Signale",pts:4,text:"Was bedeutet das Zeichen 'Eingeschränktes Halteverbot'?",opts:["Parken bis 3 Minuten erlaubt","Halten zum Ein- oder Aussteigen und Laden erlaubt","Absolutes Halte- und Parkverbot","Nur Taxis dürfen halten"],ans:1,exp:"Im eingeschränkten Halteverbot (gelbe Randmarkierung oder Schild) darf man kurz halten, um Personen ein-/aussteigen zu lassen oder schnell Be- und Entladen. Parken ist verboten."},
+  {cat:"Zeichen & Signale",pts:3,text:"Welche Farbe hat das Schild 'Vorfahrtsstraße'?",opts:["Blau","Rot und weiß","Gelb mit weißem Rand","Weiß mit rotem Rand"],ans:2,exp:"Das Vorfahrtsstraßenschild (Zeichen 306) ist eine gelbe Raute mit weißem Rand. Es zeigt an, dass man auf einer vorfahrtsberechtigten Straße fährt."},
+  {cat:"Parken",pts:3,text:"Wie nahe vor einem Fußgängerüberweg dürfen Sie parken?",opts:["Direkt davor","5 Meter","8 Meter","10 Meter"],ans:1,exp:"Vor Fußgängerüberwegen darf nicht innerhalb von 5 Metern geparkt werden. Das gilt auch für die Fahrbahnseite gegenüber, wenn die Sicht beeinträchtigt wird."},
+  {cat:"Parken",pts:4,text:"Sie parken Ihr Fahrzeug in einer Fußgängerzone. Was droht?",opts:["Nichts, wenn kurz geparkt","Verwarngeld bis 25 Euro","Bußgeld je nach Parkdauer und Abschleppung möglich","Nur eine mündliche Verwarnung"],ans:2,exp:"In Fußgängerzonen ist Parken verboten (außer ausgewiesen). Es drohen Bußgelder und Abschleppmaßnahmen, besonders wenn andere Verkehrsteilnehmer behindert werden."},
+  {cat:"Sicherheit",pts:5,text:"Was ist bei einem Auffahrunfall als Erstes zu tun?",opts:["Fahrzeug sofort wegfahren","Absichern, Erste Hilfe leisten, Polizei rufen","Fotos machen und weiterfahren","Nur Namen tauschen"],ans:1,exp:"Unfallstelle sichern (Warndreieck), verletzten Personen helfen, Polizei und Rettungskräfte rufen. Das ist die gesetzliche Reihenfolge bei einem Unfall mit Personenschaden."},
+  {cat:"Sicherheit",pts:4,text:"Wann müssen Sie das Warndreieck aufstellen?",opts:["Nur auf der Autobahn","Bei jeder Panne oder jedem Unfall","Nur wenn jemand verletzt ist","Nur bei Dunkelheit"],ans:1,exp:"Das Warndreieck muss bei jeder Panne und bei jedem Unfall aufgestellt werden – auf Landstraßen ca. 100 m, auf Autobahnen ca. 200 m hinter der Unfallstelle."},
+  {cat:"Sicherheit",pts:3,text:"Wie oft sollten Sie bei längeren Fahrten eine Pause einlegen?",opts:["Alle 3 Stunden","Alle 2 Stunden","Alle 45 Minuten bis 1 Stunde","Nur wenn man müde wird"],ans:2,exp:"Experten empfehlen alle 45 bis 60 Minuten eine Pause, um die Konzentrationsfähigkeit zu erhalten. Müdigkeit am Steuer ist eine häufige Unfallursache."},
+  {cat:"Umwelt & Technik",pts:3,text:"Was versteht man unter der Umweltplakette?",opts:["Aufkleber für Elektrofahrzeuge","Nachweis der Abgasklasse (Schadstoffklasse)","Zeichen für geringen Kraftstoffverbrauch","Prüfzeichen für den TÜV"],ans:1,exp:"Die Umweltplakette zeigt die Schadstoffklasse eines Fahrzeugs an (Rot, Gelb, Grün). Sie ist erforderlich, um in Umweltzonen fahren zu dürfen."},
+  {cat:"Umwelt & Technik",pts:4,text:"Welche Aussage zur Hauptuntersuchung (HU) ist korrekt?",opts:["HU alle 2 Jahre für alle Fahrzeuge","Neuwagen: erste HU nach 3 Jahren, danach alle 2 Jahre","HU jährlich ab 10 Jahren Fahrzeugalter","HU nur wenn Mängel aufgefallen sind"],ans:1,exp:"Neue Pkw müssen nach 3 Jahren zur ersten Hauptuntersuchung, danach alle 2 Jahre. Ältere Fahrzeuge oder bestimmte Klassen können abweichende Fristen haben."}
+];
+
+const CATS = [...new Set(QUESTIONS.map(q=>q.cat))];
+let state = {
+  mode:'learn', cat:'Alle', idx:0, answered:0, correct:0, wrong:0,
+  wrongIds:[], answered_ids:new Set(), current_wrong:false,
+  queue:[], examMode:false, examAnswers:[], examDone:false
+};
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function buildQueue(){
+  let pool = QUESTIONS;
+  if(state.cat !== 'Alle') pool = pool.filter(q=>q.cat===state.cat);
+  if(state.mode==='weak') pool = pool.filter((_,i)=>state.wrongIds.includes(QUESTIONS.indexOf(pool[i < pool.length ? i : 0])));
+  if(state.mode==='weak'){ pool = QUESTIONS.filter((_,i)=>state.wrongIds.includes(i)); }
+  state.queue = state.mode==='exam' ? shuffle(pool).slice(0,20) : shuffle(pool);
+  state.idx = 0; state.examAnswers = []; state.examDone = false;
+}
+
+function setMode(m){
+  state.mode = m;
+  ['learn','exam','weak'].forEach(x=>document.getElementById('mode-'+x).classList.toggle('active',x===m));
+  buildQueue(); render();
+}
+
+function setCategory(c){
+  state.cat = c;
+  buildQueue(); render();
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.cat===c));
+}
+
+function init(){
+  const tabs = document.getElementById('category-tabs');
+  ['Alle',...CATS].forEach(c=>{
+    const t = document.createElement('button');
+    t.className='tab'+(c==='Alle'?' active':'');
+    t.dataset.cat=c; t.textContent=c;
+    t.onclick=()=>setCategory(c);
+    tabs.appendChild(t);
+  });
+  buildQueue(); render();
+}
+
+function updateStats(){
+  const total = state.answered;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-correct').textContent = state.correct;
+  document.getElementById('stat-wrong').textContent = state.wrong;
+  document.getElementById('stat-pct').textContent = total>0 ? Math.round(state.correct/total*100)+'%' : '–';
+}
+
+function render(){
+  document.getElementById('result-area').style.display='none';
+  document.getElementById('quiz-area').style.display='';
+  if(!state.queue.length){ document.getElementById('quiz-area').innerHTML='<p style="color:var(--color-text-secondary);text-align:center;padding:2rem">Keine Fragen in dieser Kategorie. Lerne zuerst etwas, um Schwächen zu sehen.</p>'; return; }
+  if(state.mode==='exam' && state.examDone){ showResult(); return; }
+
+  const q = state.queue[state.idx];
+  const total = state.queue.length;
+  const pct = ((state.idx)/total*100).toFixed(0);
+  document.getElementById('progress-fill').style.width = pct+'%';
+
+  const catColors = {Vorfahrt:'badge-warning',Geschwindigkeit:'badge-danger',Abstände:'badge-info','Alkohol & Drogen':'badge-danger','Zeichen & Signale':'badge-info',Parken:'badge-warning',Sicherheit:'badge-danger','Umwelt & Technik':'badge-success'};
+  const cc = catColors[q.cat]||'badge-info';
+
+  let imgHtml = '';
+  if(q.img) imgHtml = `<div class="q-img"><i class="ti ti-traffic-lights" style="font-size:32px;margin-right:10px" aria-hidden="true"></i>${q.img}</div>`;
+
+  const letters = ['A','B','C','D'];
+  const optsHtml = q.opts.map((o,i)=>`
+    <button class="option" onclick="answer(${i})" data-i="${i}">
+      <span class="opt-letter">${letters[i]}</span>
+      <span class="opt-text">${o}</span>
+    </button>`).join('');
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-badge ${cc}">${q.cat}</span>
+        <span class="q-num">Frage ${state.idx+1} / ${total} &nbsp;·&nbsp; <i class="ti ti-star-filled" style="font-size:12px;color:#e8c840" aria-hidden="true"></i> ${q.pts} Punkte</span>
+      </div>
+      <div class="q-text">${q.text}</div>
+      ${imgHtml}
+      <div class="options" id="opts">${optsHtml}</div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="prev()" ${state.idx===0?'disabled':''}>← Zurück</button>
+      <button class="btn" id="skip-btn" onclick="skip()">Überspringen</button>
+      <button class="btn primary" id="next-btn" onclick="next()" style="display:none">Weiter →</button>
+    </div>`;
+  updateStats();
+}
+
+function answer(i){
+  const q = state.queue[state.idx];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o=>{ o.classList.add('disabled'); o.onclick=null; });
+  const isCorrect = i === q.ans;
+  opts[i].classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+  if(!isCorrect) opts[q.ans].classList.add('reveal-correct');
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show '+(isCorrect?'correct':'wrong');
+  fb.innerHTML = (isCorrect ? '<i class="ti ti-check" aria-hidden="true"></i> <strong>Richtig!</strong> ' : '<i class="ti ti-x" aria-hidden="true"></i> <strong>Leider falsch.</strong> ') + q.exp;
+
+  const qIdx = QUESTIONS.indexOf(q);
+  if(!state.answered_ids.has(state.idx)){
+    state.answered_ids.add(state.idx);
+    state.answered++;
+    if(isCorrect){ state.correct++; if(state.wrongIds.includes(qIdx)) state.wrongIds.splice(state.wrongIds.indexOf(qIdx),1); }
+    else { state.wrong++; if(qIdx>=0 && !state.wrongIds.includes(qIdx)) state.wrongIds.push(qIdx); }
+  }
+  if(state.mode==='exam') state.examAnswers[state.idx] = isCorrect;
+  document.getElementById('next-btn').style.display='';
+  document.getElementById('skip-btn').style.display='none';
+  updateStats();
+}
+
+function next(){
+  if(state.idx < state.queue.length-1){ state.idx++; render(); }
+  else if(state.mode==='exam'){ state.examDone=true; showResult(); }
+  else { state.idx=0; state.answered_ids.clear(); render(); }
+}
+
+function prev(){ if(state.idx>0){ state.idx--; state.answered_ids.delete(state.idx+1); render(); } }
+function skip(){ if(state.idx < state.queue.length-1){ state.idx++; render(); } }
+
+function showResult(){
+  document.getElementById('quiz-area').style.display='none';
+  const area = document.getElementById('result-area');
+  area.style.display='';
+  const correct = state.examAnswers.filter(Boolean).length;
+  const total = state.queue.length;
+  const pct = Math.round(correct/total*100);
+  const pass = pct >= 75;
+  area.innerHTML = `
+    <div class="result-screen">
+      <div class="result-circle ${pass?'result-pass':'result-fail'}">${pct}%</div>
+      <h2 style="font-size:20px;font-weight:500;margin-bottom:8px">${pass?'Bestanden! 🎉':'Nicht bestanden'}</h2>
+      <p style="color:var(--color-text-secondary);margin-bottom:1.5rem">${correct} von ${total} Fragen richtig – ${pass?'Du bist prüfungsbereit!':'Noch etwas üben und es klappt!'}</p>
+      <button class="btn primary" onclick="restart()">Nochmal versuchen</button>
+    </div>`;
+}
+
+function restart(){ state.idx=0; state.examAnswers=[]; state.examDone=false; state.answered_ids.clear(); buildQueue(); render(); }
+init();
+</script>
